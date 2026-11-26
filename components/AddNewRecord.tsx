@@ -14,7 +14,7 @@ import { suggestCategory } from "@/app/actions/suggestCategory";
 
 const AddRecord = () => {
   const formRef = useRef<HTMLFormElement>(null);
-  const [amount, setAmount] = useState(50);
+  const [amount, setAmount] = useState("");
   const [alertMessage, setAlertMessage] = useState<string | null>(null);
   const [alertType, setAlertType] = useState<"success" | "error" | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -23,10 +23,18 @@ const AddRecord = () => {
   const [isCategorizingAI, setIsCategorizingAI] = useState(false);
 
   const clientAction = async (formData: FormData) => {
+    const parsedAmount = parseFloat(amount);
+
+    if (!amount.trim() || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      setAlertMessage("Please enter an amount greater than 0");
+      setAlertType("error");
+      return;
+    }
+
     setIsLoading(true);
     setAlertMessage(null);
 
-    formData.set("amount", amount.toString());
+    formData.set("amount", parsedAmount.toString());
     formData.set("category", category);
 
     const { error } = await addExpenseRecord(formData);
@@ -38,7 +46,7 @@ const AddRecord = () => {
       setAlertMessage("Expense record added successfully!");
       setAlertType("success");
       formRef.current?.reset();
-      setAmount(50);
+      setAmount("");
       setCategory("");
       setDescription("");
     }
@@ -218,7 +226,8 @@ const AddRecord = () => {
                 max="1000000"
                 step="0.01"
                 value={amount}
-                onChange={(e) => setAmount(parseFloat(e.target.value) || 0)}
+                onChange={(e) => setAmount(e.target.value)}
+                inputMode="decimal"
                 className="input-3d py-2.5 pl-7 pr-3 text-sm font-semibold tabular-nums"
                 placeholder="0.00"
                 aria-label="Amount in Indian Rupees"
