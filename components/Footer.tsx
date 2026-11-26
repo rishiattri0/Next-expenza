@@ -1,106 +1,95 @@
 import Link from "next/link";
+import Image from "next/image";
+import { BarChart3, Bot, ShieldCheck, Sparkles } from "lucide-react";
+
+const footerLinks = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+];
+
+const features = [
+  { icon: Bot, label: "AI-powered insights" },
+  { icon: Sparkles, label: "Smart categorization" },
+  { icon: BarChart3, label: "Live analytics" },
+  { icon: ShieldCheck, label: "Bank-grade security" },
+];
 
 const Footer = () => {
   return (
-    <footer className="relative overflow-hidden bg-white dark:bg-black border-t border-gray-200 dark:border-gray-800">
-      {/* Neon accent line */}
-      <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-fuchsia-500 via-emerald-500 to-cyan-500 animate-pulse"></div>
+    <footer className="relative mt-20 overflow-hidden border-t border-[var(--panel-border)]">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/70 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 -bottom-40 h-80 bg-[radial-gradient(ellipse_at_center,rgba(37,99,235,0.18),transparent_65%)]" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-          {/* Logo and Tagline */}
-          <div className="text-center md:text-left">
-            <div className="inline-flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 bg-gradient-to-br from-gray-900 via-gray-700 to-black dark:from-gray-200 dark:via-gray-400 dark:to-white rounded-xl flex items-center justify-center shadow-md group-hover:brightness-125 transition">
-                <span className="text-white dark:text-black text-lg">
-                  {" "}
-                  <img src="/logo.svg" alt="App Logo" width={24} height={24} />
-                </span>
+      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-3">
+          {/* Brand */}
+          <div>
+            <div className="flex items-center gap-3">
+              <span className="icon-3d h-10 w-10 rounded-xl">
+                <Image src="/logo.svg" alt="" width={22} height={22} className="h-[22px] w-[22px]" />
+              </span>
+              <div>
+                <p className="text-lg font-bold tracking-tight text-[var(--text-strong)]">
+                  Expenza
+                </p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-soft)]">
+                  AI Finance
+                </p>
               </div>
-              <h2 className="text-xl font-bold bg-gradient-to-r from-black via-gray-700 to-gray-900 dark:from-white dark:via-gray-200 dark:to-gray-400 bg-clip-text text-transparent">
-                Expenza
-              </h2>
             </div>
-            <p className="text-gray-600 dark:text-gray-400 leading-relaxed max-w-sm">
-              Smarter financial management powered by AI. Track your expenses,
-              manage budgets, and gain insights into your spending patterns.
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[var(--text-soft)]">
+              Smarter financial management powered by AI. Track expenses,
+              control budgets and see exactly where your money goes.
             </p>
           </div>
 
-          {/* Navigation Links */}
-          <div className="text-center md:text-left">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
-              Quick Links
-            </h3>
-            <div className="flex flex-col space-y-3">
-              <Link
-                href="/"
-                className="group inline-flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-fuchsia-500 dark:hover:text-cyan-400 text-sm font-medium transition-colors duration-200"
-              >
-                <span className="w-1.5 h-1.5 bg-fuchsia-500 dark:bg-cyan-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200"></span>
-                Home
-              </Link>
-              <Link
-                href="/about"
-                className="group inline-flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-fuchsia-500 dark:hover:text-cyan-400 text-sm font-medium transition-colors duration-200"
-              >
-                <span className="w-1.5 h-1.5 bg-fuchsia-500 dark:bg-cyan-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200"></span>
-                About
-              </Link>
-              <Link
-                href="/contact"
-                className="group inline-flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-fuchsia-500 dark:hover:text-cyan-400 text-sm font-medium transition-colors duration-200"
-              >
-                <span className="w-1.5 h-1.5 bg-fuchsia-500 dark:bg-cyan-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200"></span>
-                Contact
-              </Link>
-            </div>
+          {/* Links */}
+          <div>
+            <h3 className="section-label mb-4">Navigate</h3>
+            <ul className="space-y-2.5">
+              {footerLinks.map(({ href, label }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className="group inline-flex items-center gap-2 text-sm font-medium text-[var(--text-soft)] transition-colors hover:text-blue-400"
+                  >
+                    <span className="h-1 w-1 rounded-full bg-blue-500/40 transition-all duration-200 group-hover:w-3 group-hover:bg-blue-400" />
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {/* Features */}
-          <div className="text-center md:text-left">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
-              Features
-            </h3>
-            <div className="space-y-3">
-              <div className="flex items-center gap-3 text-gray-600 dark:text-gray-400 text-sm">
-                <div className="w-5 h-5 bg-gradient-to-br from-fuchsia-500 to-cyan-500 rounded-md flex items-center justify-center shadow-sm">
-                  <span className="text-white text-xs">🤖</span>
-                </div>
-                AI-Powered Insights
-              </div>
-              <div className="flex items-center gap-3 text-gray-600 dark:text-gray-400 text-sm">
-                <div className="w-5 h-5 bg-gradient-to-br from-cyan-500 to-fuchsia-500 rounded-md flex items-center justify-center shadow-sm">
-                  <span className="text-white text-xs">✨</span>
-                </div>
-                Smart Categorization
-              </div>
-              <div className="flex items-center gap-3 text-gray-600 dark:text-gray-400 text-sm">
-                <div className="w-5 h-5 bg-gradient-to-br from-fuchsia-500 to-cyan-500 rounded-md flex items-center justify-center shadow-sm">
-                  <span className="text-white text-xs">📊</span>
-                </div>
-                Analytics Dashboard
-              </div>
-            </div>
+          <div>
+            <h3 className="section-label mb-4">Platform</h3>
+            <ul className="space-y-2.5">
+              {features.map(({ icon: Icon, label }) => (
+                <li
+                  key={label}
+                  className="flex items-center gap-2.5 text-sm text-[var(--text-soft)]"
+                >
+                  <span className="flex h-6 w-6 items-center justify-center rounded-lg border border-blue-400/20 bg-blue-500/10 text-blue-400">
+                    <Icon className="h-3.5 w-3.5" />
+                  </span>
+                  {label}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        {/* Divider */}
-        <div className="w-full h-px bg-gradient-to-r from-transparent via-gray-300 dark:via-gray-700 to-transparent mb-8"></div>
+        <div className="hairline my-8" />
 
-        {/* Copyright and Social */}
-        <div className="flex flex-col md:flex-row justify-between items-center">
-          <div className="text-center md:text-left mb-4 md:mb-0">
-            <p className="text-gray-500 dark:text-gray-400 text-sm">
-              © {new Date().getFullYear()} Expenza. All rights reserved.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <div className="inline-flex items-center gap-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-medium hover:brightness-125 transition">
-              <span className="w-1.5 h-1.5 bg-fuchsia-500 dark:bg-cyan-400 rounded-full animate-pulse"></span>
-              Made by Rishi
-            </div>
+        <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
+          <p className="text-xs text-[var(--text-soft)]">
+            © {new Date().getFullYear()} Expenza. All rights reserved.
+          </p>
+          <div className="chip-3d px-3 py-1 text-xs font-medium">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-400" />
+            Built by Rishi
           </div>
         </div>
       </div>

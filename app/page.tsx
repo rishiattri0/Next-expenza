@@ -4,7 +4,11 @@ import ExpenseStats from "@/components/ExpenseStats";
 import Guest from "@/components/Guest";
 import RecordChart from "@/components/RecordChart";
 import RecordHistory from "@/components/RecordHistory";
+import Image from "next/image";
 import { currentUser } from "@clerk/nextjs/server";
+import { BadgeCheck, CalendarDays, Sparkles, Zap } from "lucide-react";
+import { Reveal } from "@/components/ui/reveal";
+import { TiltCard } from "@/components/ui/tilt-card";
 
 export default async function HomePage() {
   const user = await currentUser();
@@ -13,102 +17,125 @@ export default async function HomePage() {
     return <Guest />;
   }
 
-  // fallback values
   const joinedDate = user.createdAt
-    ? new Date(user.createdAt).toLocaleDateString()
+    ? new Date(user.createdAt).toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
     : "Unknown";
 
   const lastSignIn = user.lastSignInAt
-    ? new Date(user.lastSignInAt).toLocaleDateString()
+    ? new Date(user.lastSignInAt).toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
     : "Today";
 
   return (
-    <main className="bg-neutral-100 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 min-h-screen transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-          {/* Left Column */}
-          <div className="space-y-6 sm:space-y-8">
-            {/* Welcome card */}
-            <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 p-6 lg:p-8 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-                {/* Profile */}
-                <div className="relative flex-shrink-0">
-                  <img
-                    src={user.imageUrl}
-                    alt={`${user.firstName || "User"}'s profile`}
-                    className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-2 border-white dark:border-gray-800 shadow-md"
-                  />
-                  <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full border-2 border-white dark:border-gray-900 flex items-center justify-center animate-pulse">
-                    <span className="text-xs text-white">✓</span>
-                  </div>
-                </div>
+    <main className="min-h-screen">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+        {/* Dashboard hero */}
+        <Reveal>
+        <TiltCard
+          intensity={4}
+          lift={0}
+          glare={false}
+          className="card-3d mb-6 overflow-hidden rounded-[1.35rem] p-6 sm:mb-8 sm:p-8"
+        >
+          <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
+            {/* Avatar */}
+            <div className="relative shrink-0 self-start">
+              <div className="rounded-[1.6rem] bg-[linear-gradient(160deg,#3b82f6,#1d4ed8_55%,#0b2a6b)] p-[2px] shadow-[0_18px_38px_-18px_rgba(37,99,235,0.9)]">
+                <Image
+                  src={user.imageUrl}
+                  alt={`${user.firstName || "User"}'s profile`}
+                  width={80}
+                  height={80}
+                  className="h-[72px] w-[72px] rounded-[1.45rem] object-cover sm:h-20 sm:w-20"
+                />
+              </div>
+              <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--background)] bg-blue-500 text-white shadow-[0_0_18px_rgba(59,130,246,0.8)]">
+                <BadgeCheck className="h-3.5 w-3.5" />
+              </span>
+            </div>
 
-                {/* User info */}
-                <div className="flex-1 text-center sm:text-left">
-                  <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3 mb-4">
-                    <div className="w-10 h-10 bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-md">
-                      <span className="text-white text-lg">👋</span>
-                    </div>
-                    <h2 className="text-xl md:text-2xl lg:text-3xl font-extrabold text-gray-900 dark:text-gray-100">
-                      Welcome Back, {user.firstName || "Friend"}!
-                    </h2>
-                  </div>
-                  <p className="text-base text-gray-600 dark:text-gray-400 mb-6 max-w-md mx-auto sm:mx-0">
-                    Here’s a quick overview of your recent expense activity.
-                    Track your spending, analyze patterns, and manage your
-                    budget efficiently!
+            {/* Copy */}
+            <div className="min-w-0 flex-1">
+              <span className="chip-3d px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em]">
+                <Sparkles className="h-3 w-3 text-blue-400" />
+                Dashboard
+              </span>
+
+              <h1 className="mt-3 text-2xl font-bold tracking-tight text-[var(--text-strong)] sm:text-3xl lg:text-[2.1rem]">
+                Welcome back,{" "}
+                <span className="text-gradient">
+                  {user.firstName || "Friend"}
+                </span>
+              </h1>
+
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text-soft)] sm:text-base">
+                Here is a live overview of your spending. Track expenses,
+                analyse patterns and keep every budget under control.
+              </p>
+            </div>
+
+            {/* Meta */}
+            <div className="flex shrink-0 flex-col gap-2 sm:w-48">
+              <div className="surface-inset flex items-center gap-3 px-3 py-2.5">
+                <span className="icon-3d h-8 w-8 rounded-lg">
+                  <CalendarDays className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-soft)]">
+                    Joined
                   </p>
-
-                  {/* Badges */}
-                  <div className="flex flex-col sm:flex-row gap-3 justify-center sm:justify-start">
-                    {/* Joined */}
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                      <div className="w-6 h-6 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center text-white text-xs">
-                        📅
-                      </div>
-                      <div>
-                        <span className="block text-xs text-gray-500 dark:text-gray-400">
-                          Joined
-                        </span>
-                        <span className="font-semibold text-gray-900 dark:text-gray-100">
-                          {joinedDate}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Last Sign In */}
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                      <div className="w-6 h-6 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center text-white text-xs">
-                        ⚡
-                      </div>
-                      <div>
-                        <span className="block text-xs text-gray-500 dark:text-gray-400">
-                          Last Sign In
-                        </span>
-                        <span className="font-semibold text-gray-900 dark:text-gray-100">
-                          {lastSignIn}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+                  <p className="truncate text-sm font-semibold text-[var(--text-strong)]">
+                    {joinedDate}
+                  </p>
+                </div>
+              </div>
+              <div className="surface-inset flex items-center gap-3 px-3 py-2.5">
+                <span className="icon-3d h-8 w-8 rounded-lg">
+                  <Zap className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-soft)]">
+                    Last sign in
+                  </p>
+                  <p className="truncate text-sm font-semibold text-[var(--text-strong)]">
+                    {lastSignIn}
+                  </p>
                 </div>
               </div>
             </div>
+          </div>
+        </TiltCard>
+        </Reveal>
 
-            {/* Add Expense */}
+        {/* Form + chart: narrow form, wide chart, equal card heights */}
+        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-4 [&>section]:h-full">
             <AddNewRecord />
           </div>
-
-          {/* Right Column */}
-          <div className="space-y-6 sm:space-y-8">
+          <div className="lg:col-span-8 [&>section]:h-full">
             <RecordChart />
-            <ExpenseStats />
           </div>
         </div>
 
-        {/* Bottom Sections */}
-        <div className="mt-8 sm:mt-10 space-y-6 sm:space-y-8">
-          <AIInsights />
+        {/* Stats + insights: same 4/8 split as the row above, so columns align */}
+        <div className="mt-6 grid grid-cols-1 items-stretch gap-6 lg:mt-8 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-4 [&>section]:h-full">
+            <ExpenseStats />
+          </div>
+          <div className="lg:col-span-8 [&>section]:h-full">
+            <AIInsights />
+          </div>
+        </div>
+
+        {/* History: full width band */}
+        <div className="mt-6 [&>section]:h-full lg:mt-8">
           <RecordHistory />
         </div>
       </div>

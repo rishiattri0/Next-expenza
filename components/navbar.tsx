@@ -2,91 +2,100 @@
 
 import { SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
-import { useState } from "react";
 import Image from "next/image";
-import ThemeToggle from "./ThemeToggle";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { ArrowRight, Home, Info, Mail, Menu, X } from "lucide-react";
 import { AnimatedThemeToggler } from "@/components/magicui/animated-theme-toggler";
+import { cn } from "@/lib/utils";
+
+const links = [
+  { href: "/", label: "Home", icon: Home },
+  { href: "/about", label: "About", icon: Info },
+  { href: "/contact", label: "Contact", icon: Mail },
+];
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
-  };
-
-  const closeMobileMenu = () => {
-    setIsMobileMenuOpen(false);
-  };
+  const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
   return (
-    <nav className="sticky top-0 z-50 bg-white dark:bg-black backdrop-blur-xl border-b border-gray-200/40 dark:border-gray-800/60 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14 sm:h-16">
-          {/* Logo Section */}
-          <div className="flex items-center">
-            <Link
-              href="/"
-              className="flex items-center gap-2 sm:gap-3 flex-shrink-0 group transition-all duration-300 hover:scale-105"
-              onClick={closeMobileMenu}
-            >
-              <div
-                className="w-7 h-7 sm:w-8 sm:h-8 md:w-10 md:h-10 
-                bg-gradient-to-br from-gray-900 via-gray-700 to-black 
-                rounded-lg sm:rounded-xl flex items-center justify-center 
-                shadow-md group-hover:shadow-lg group-hover:rotate-3 
-                group-hover:brightness-125 transition-all duration-300"
-              >
-                <Image src="/logo.svg" alt="App Logo" width={24} height={24} />
-              </div>
-              <span className="text-2xl sm:text-base md:text-xl lg:text-3xl font-bold bg-gradient-to-r from-black via-gray-700 to-gray-900 bg-clip-text text-transparent dark:from-white dark:via-gray-200 dark:to-gray-400">
-                <span className="hidden sm:inline">Expenza</span>
-                <span className="sm:hidden">Expenza</span>
+    <header className="sticky top-0 z-50">
+      <div className="border-b border-[var(--panel-border)] bg-[color-mix(in_oklab,var(--background)_82%,transparent)] backdrop-blur-xl">
+        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          {/* Brand */}
+          <Link
+            href="/"
+            onClick={closeMobileMenu}
+            className="group flex items-center gap-3"
+            aria-label="Expenza home"
+          >
+            <span className="icon-3d h-9 w-9 rounded-xl transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:rotate-3 sm:h-10 sm:w-10">
+              <Image
+                src="/logo.svg"
+                alt=""
+                width={22}
+                height={22}
+                className="h-5 w-5 sm:h-[22px] sm:w-[22px]"
+                priority
+              />
+            </span>
+            <span className="flex flex-col leading-none">
+              <span className="text-lg font-bold tracking-tight text-[var(--text-strong)] sm:text-xl">
+                Expenza
               </span>
-            </Link>
+              <span className="mt-1 hidden text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-soft)] sm:block">
+                AI Finance
+              </span>
+            </span>
+          </Link>
+
+          {/* Desktop navigation */}
+          <div className="hidden items-center gap-1 md:flex">
+            {links.map(({ href, label }) => {
+              const active = pathname === href;
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={cn(
+                    "relative rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-200",
+                    active
+                      ? "bg-blue-500/12 text-blue-300 shadow-[inset_0_1px_0_rgba(147,197,253,0.25)] dark:text-blue-300"
+                      : "text-[var(--text-soft)] hover:bg-blue-500/8 hover:text-[var(--text-strong)]"
+                  )}
+                >
+                  {label}
+                  {active && (
+                    <span className="absolute inset-x-3 -bottom-px h-px bg-gradient-to-r from-transparent via-blue-400/80 to-transparent" />
+                  )}
+                </Link>
+              );
+            })}
           </div>
 
-          {/* Right Section (Links + Auth) */}
-          <div className="flex items-center space-x-6">
-            {/* Desktop Navigation Links */}
-            <div className="hidden md:flex items-center space-x-4">
-              <Link
-                href="/"
-                className="relative text-gray-800 dark:text-gray-200 px-3 py-2 rounded-xl text-lg font-medium transition-all duration-200 hover:brightness-125 hover:bg-gray-100/70 dark:hover:bg-gray-800/40 "
-              >
-                Home
-              </Link>
-              <Link
-                href="/about"
-                className="relative text-gray-800 dark:text-gray-200 px-3 py-2 rounded-xl text-lg font-medium transition-all duration-200 hover:brightness-125 hover:bg-gray-100/70 dark:hover:bg-gray-800/40"
-              >
-                About
-              </Link>
-              <Link
-                href="/contact"
-                className="relative text-gray-800 dark:text-gray-200 px-3 py-2 rounded-xl text-lg font-medium transition-all duration-200 hover:brightness-125 hover:bg-gray-100/70 dark:hover:bg-gray-800/40"
-              >
-                Contact
-              </Link>
-            </div>
+          {/* Actions */}
+          <div className="flex items-center gap-2 sm:gap-3">
             <AnimatedThemeToggler />
 
-            {/* Authentication - Desktop */}
             <div className="hidden sm:block">
               <SignedOut>
                 <SignInButton>
-                  <button className="relative overflow-hidden bg-black dark:bg-white text-white dark:text-black px-3 sm:px-4 py-2 rounded-lg sm:rounded-xl text-xs sm:text-sm font-semibold shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-105 active:scale-95 hover:brightness-125">
-                    Sign In
+                  <button className="btn-3d px-4 py-2 text-sm">
+                    Sign in
+                    <ArrowRight className="h-4 w-4" />
                   </button>
                 </SignInButton>
               </SignedOut>
 
               <SignedIn>
-                <div className="p-0.5 sm:p-1 rounded-lg sm:rounded-xl bg-gray-100 dark:bg-gray-800 backdrop-blur-sm border border-gray-200 dark:border-gray-700 hover:brightness-125 transition">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--panel-border)] bg-[linear-gradient(180deg,var(--panel-top),var(--panel-bottom))] shadow-[inset_0_1px_0_var(--panel-highlight)] transition-transform duration-200 hover:-translate-y-0.5">
                   <UserButton
                     appearance={{
                       elements: {
-                        avatarBox:
-                          "w-6 h-6 sm:w-8 sm:h-8 hover:scale-110 transition-transform duration-200",
+                        avatarBox: "h-7 w-7",
                         userButtonBox: "flex items-center justify-center",
                       },
                     }}
@@ -95,92 +104,71 @@ export default function Navbar() {
               </SignedIn>
             </div>
 
-            {/* Mobile Menu Button */}
             <button
-              onClick={toggleMobileMenu}
-              className="md:hidden p-1.5 sm:p-2 rounded-lg sm:rounded-xl text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white hover:bg-gray-100/70 dark:hover:bg-gray-800/40 transition-all duration-200 active:scale-95 hover:brightness-125"
+              type="button"
+              onClick={() => setIsMobileMenuOpen((open) => !open)}
               aria-label="Toggle mobile menu"
+              aria-expanded={isMobileMenuOpen}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--panel-border)] bg-[linear-gradient(180deg,var(--panel-top),var(--panel-bottom))] text-[var(--text-soft)] transition-colors hover:text-blue-400 md:hidden sm:h-10 sm:w-10"
             >
-              <svg
-                className={`w-5 h-5 sm:w-6 sm:h-6 transition-transform duration-200 ${
-                  isMobileMenuOpen ? "rotate-90" : ""
-                }`}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                {isMobileMenuOpen ? (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                ) : (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                )}
-              </svg>
+              {isMobileMenuOpen ? (
+                <X className="h-4 w-4" strokeWidth={2.2} />
+              ) : (
+                <Menu className="h-4 w-4" strokeWidth={2.2} />
+              )}
             </button>
           </div>
-        </div>
+        </nav>
 
-        {/* Mobile Menu */}
+        {/* Mobile panel */}
         <div
-          className={`md:hidden transition-all duration-300 ease-in-out ${
+          className={cn(
+            "overflow-hidden transition-all duration-300 ease-out md:hidden",
             isMobileMenuOpen
-              ? "max-h-96 opacity-100 pb-3 sm:pb-4"
-              : "max-h-0 opacity-0 overflow-hidden"
-          }`}
+              ? "max-h-96 opacity-100"
+              : "pointer-events-none max-h-0 opacity-0"
+          )}
         >
-          <div className="px-2 pt-2 pb-3 space-y-1 bg-white dark:bg-black backdrop-blur-sm rounded-xl border border-gray-100 dark:border-gray-800 mt-2 shadow-md">
-            {/* Mobile Navigation Links */}
-            <Link
-              href="/"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-800 dark:text-gray-200 hover:text-black dark:hover:text-white hover:bg-gray-100/70 dark:hover:bg-gray-800/40 text-sm font-medium transition-all duration-200 active:scale-95 hover:brightness-200"
-              onClick={closeMobileMenu}
-            >
-              🏠 Home
-            </Link>
-            <Link
-              href="/about"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-800 dark:text-gray-200 hover:text-black dark:hover:text-white hover:bg-gray-100/70 dark:hover:bg-gray-800/40 text-sm font-medium transition-all duration-200 active:scale-95 hover:brightness-200"
-              onClick={closeMobileMenu}
-            >
-              ℹ️ About
-            </Link>
-            <Link
-              href="/contact"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-800 dark:text-gray-200 hover:text-black dark:hover:text-white hover:bg-gray-100/70 dark:hover:bg-gray-800/40 text-sm font-medium transition-all duration-200 active:scale-95 hover:brightness-200"
-              onClick={closeMobileMenu}
-            >
-              📞 Contact
-            </Link>
+          <div className="mx-4 mb-4 space-y-1 rounded-2xl border border-[var(--panel-border)] bg-[linear-gradient(180deg,var(--panel-top),var(--panel-bottom))] p-2 shadow-[0_24px_48px_-28px_var(--panel-shadow)]">
+            {links.map(({ href, label, icon: Icon }) => {
+              const active = pathname === href;
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={closeMobileMenu}
+                  className={cn(
+                    "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                    active
+                      ? "bg-blue-500/12 text-blue-300"
+                      : "text-[var(--text-soft)] hover:bg-blue-500/8 hover:text-[var(--text-strong)]"
+                  )}
+                >
+                  <Icon className="h-4 w-4" />
+                  {label}
+                </Link>
+              );
+            })}
 
-            {/* Mobile Authentication */}
-            <div className="pt-3 border-t border-gray-200 dark:border-gray-700">
+            <div className="mt-2 border-t border-[var(--panel-border)] pt-2">
               <SignedOut>
                 <SignInButton>
                   <button
-                    className="w-full bg-black dark:bg-white text-white dark:text-black px-4 py-3 rounded-xl text-sm font-semibold shadow-md hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2 active:scale-95 hover:brightness-125"
                     onClick={closeMobileMenu}
+                    className="btn-3d w-full px-4 py-2.5 text-sm"
                   >
-                    Sign In
+                    Sign in
+                    <ArrowRight className="h-4 w-4" />
                   </button>
                 </SignInButton>
               </SignedOut>
 
               <SignedIn>
-                <div className="flex items-center justify-center p-3 rounded-xl bg-gray-100 dark:bg-gray-800 backdrop-blur-sm border border-gray-200 dark:border-gray-700 hover:brightness-125 transition">
+                <div className="flex items-center justify-center rounded-xl border border-[var(--panel-border)] bg-[var(--field-bg)] p-3">
                   <UserButton
                     appearance={{
                       elements: {
-                        avatarBox:
-                          "w-8 h-8 hover:scale-110 transition-transform duration-200",
+                        avatarBox: "h-8 w-8",
                         userButtonBox: "flex items-center justify-center",
                       },
                     }}
@@ -191,7 +179,7 @@ export default function Navbar() {
           </div>
         </div>
       </div>
-      <div className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-fuchsia-500 via-emerald-500 to-cyan-500"></div>
-    </nav>
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-blue-500/60 to-transparent" />
+    </header>
   );
 }

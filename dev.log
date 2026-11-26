@@ -1,0 +1,41 @@
+
+> expenza@0.1.0 dev
+> next dev -p 3000
+
+   ▲ Next.js 15.5.2
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.1.2:3000
+   - Environments: .env
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 344ms (221 modules)
+ ○ Compiling / ...
+(node:18856) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ Compiled / in 3.2s (1767 modules)
+ GET / 200 in 3904ms
+ GET / 200 in 126ms
+ GET / 200 in 77ms
+ GET / 200 in 77ms
+ POST / 200 in 91ms
+ ✓ Compiled in 609ms (1767 modules)
+ GET / 200 in 114ms
+   Reload env: .env
+ ✓ Compiled in 291ms (1974 modules)
+ GET / 200 in 70ms
+ ✓ Compiled in 457ms (1767 modules)
+ GET / 200 in 102ms
+ ✓ Compiled in 543ms (1767 modules)
+ GET / 200 in 92ms
+ GET / 200 in 199ms
+ ✓ Compiled in 636ms (1767 modules)
+ GET / 200 in 175ms
+ ✓ Compiled in 598ms (1767 modules)
+ GET / 200 in 88ms
+ ✓ Compiled in 381ms (1767 modules)
+ GET / 200 in 107ms
+ ✓ Compiled in 486ms (1767 modules)
+ GET / 200 in 89ms
+ GET / 200 in 195ms
+[?25h

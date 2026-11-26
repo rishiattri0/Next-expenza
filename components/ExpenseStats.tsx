@@ -1,6 +1,8 @@
 import React from "react";
+import { Activity, ArrowDownRight, ArrowUpRight, BarChart3 } from "lucide-react";
 import getUserRecord from "@/app/actions/getUserRecord";
 import getBestWorstExpense from "@/app/actions/getBestWorstExpense";
+import { formatINR } from "@/lib/currency";
 
 const ExpenseStats = async () => {
   try {
@@ -18,116 +20,106 @@ const ExpenseStats = async () => {
     const averageExpense = validRecord / validDays;
 
     return (
-      <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 backdrop-blur-sm p-4 sm:p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300">
-        {/* Header */}
-        <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg animate-pulse">
-            <span className="text-white text-sm sm:text-lg">📊</span>
-          </div>
+      <section className="card-3d card-3d-lift p-5 sm:p-6">
+        <div className="flex items-start gap-3">
+          <span className="icon-3d h-10 w-10 shrink-0 rounded-xl">
+            <BarChart3 className="h-5 w-5" />
+          </span>
           <div>
-            <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">
-              Expense Statistics
-            </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              Your spending insights and ranges
+            <h2 className="text-lg font-bold tracking-tight text-[var(--text-strong)] sm:text-xl">
+              Expense statistics
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--text-soft)]">
+              Averages and extremes across your history
             </p>
           </div>
         </div>
 
-        {/* Stats */}
-        <div className="space-y-3 sm:space-y-4">
-          {/* Average Daily Spending */}
-          <div className="bg-gray-50 dark:bg-gray-800/80 rounded-xl p-3 sm:p-4 border border-gray-200 dark:border-gray-700 hover:border-blue-500/50 transition-all duration-200">
-            <div className="text-center">
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2 tracking-wide uppercase">
-                Average Daily Spending
-              </p>
-              <div className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
-                ${averageExpense.toFixed(2)}
+        <div className="hairline my-5" />
+
+        <div className="space-y-3">
+          {/* Average */}
+          <div className="surface-inset relative overflow-hidden p-4 sm:p-5">
+            <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-blue-500/15 blur-2xl" />
+            <div className="relative flex items-end justify-between gap-3">
+              <div>
+                <p className="section-label">Average daily spending</p>
+                <p className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-strong)] tabular-nums">
+                  {formatINR(averageExpense)}
+                </p>
               </div>
-              <div className="inline-flex items-center gap-2 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 px-2 py-1 rounded-full text-xs font-medium">
-                <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></span>
-                Based on {validDays} days with expenses
-              </div>
+              <span className="icon-3d h-9 w-9 shrink-0 rounded-lg">
+                <Activity className="h-4 w-4" />
+              </span>
+            </div>
+            <div className="relative mt-3 flex items-center gap-2 text-xs text-[var(--text-soft)]">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-400" />
+              Calculated from {validDays} day{validDays === 1 ? "" : "s"} with
+              expenses
             </div>
           </div>
 
-          {/* Expense Range */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
-            {/* Highest Expense */}
-            <div className="bg-gray-50 dark:bg-gray-800/80 p-3 sm:p-4 rounded-xl border-l-4 border-l-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all duration-200">
+          {/* Extremes */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="surface-inset p-4">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 bg-red-100 dark:bg-red-900/40 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <span className="text-sm leading-none text-red-600 dark:text-red-400 font-bold">
-                    ↑
-                  </span>
-                </div>
-                <div className="flex-1">
-                  <h4 className="font-bold text-gray-900 dark:text-gray-100 text-xs mb-0.5">
-                    Highest
-                  </h4>
-                  <p className="text-lg font-bold text-red-600 dark:text-red-400">
-                    {bestExpense !== undefined ? `$${bestExpense}` : "No data"}
-                  </p>
-                </div>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-red-400/25 bg-red-500/12 text-red-400">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+                <p className="section-label">Highest</p>
               </div>
+              <p className="mt-3 text-xl font-bold text-red-400 tabular-nums">
+                {bestExpense !== undefined ? formatINR(bestExpense) : "No data"}
+              </p>
+              <p className="mt-1 text-[11px] text-[var(--text-soft)]">
+                Peak single expense
+              </p>
             </div>
 
-            {/* Lowest Expense */}
-            <div className="bg-gray-50 dark:bg-gray-800/80 p-3 sm:p-4 rounded-xl border-l-4 border-l-green-500 hover:bg-green-50 dark:hover:bg-green-900/20 transition-all duration-200">
+            <div className="surface-inset p-4">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 bg-green-100 dark:bg-green-900/40 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <span className="text-sm leading-none text-green-600 dark:text-green-400 font-bold">
-                    ↓
-                  </span>
-                </div>
-                <div className="flex-1">
-                  <h4 className="font-bold text-gray-900 dark:text-gray-100 text-xs mb-0.5">
-                    Lowest
-                  </h4>
-                  <p className="text-lg font-bold text-green-600 dark:text-green-400">
-                    {worstExpense !== undefined
-                      ? `$${worstExpense}`
-                      : "No data"}
-                  </p>
-                </div>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-400/25 bg-emerald-500/12 text-emerald-400">
+                  <ArrowDownRight className="h-4 w-4" />
+                </span>
+                <p className="section-label">Lowest</p>
               </div>
+              <p className="mt-3 text-xl font-bold text-emerald-400 tabular-nums">
+                {worstExpense !== undefined ? formatINR(worstExpense) : "No data"}
+              </p>
+              <p className="mt-1 text-[11px] text-[var(--text-soft)]">
+                Smallest single expense
+              </p>
             </div>
           </div>
         </div>
-      </div>
+      </section>
     );
   } catch (error) {
     console.error("Error fetching expense statistics:", error);
     return (
-      <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 p-8 rounded-2xl shadow-xl">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
-            <span className="text-white text-xl">📊</span>
-          </div>
+      <section className="card-3d p-5 sm:p-6">
+        <div className="flex items-start gap-3">
+          <span className="icon-3d h-10 w-10 shrink-0 rounded-xl">
+            <BarChart3 className="h-5 w-5" />
+          </span>
           <div>
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-              Expense Statistics
-            </h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-              Your spending insights and ranges
+            <h2 className="text-lg font-bold tracking-tight text-[var(--text-strong)] sm:text-xl">
+              Expense statistics
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--text-soft)]">
+              Averages and extremes across your history
             </p>
           </div>
         </div>
-        <div className="bg-red-50 dark:bg-red-900/20 p-6 rounded-xl border-l-4 border-l-red-500">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-8 h-8 bg-red-100 dark:bg-red-900/40 rounded-full flex items-center justify-center">
-              <span className="text-lg">⚠️</span>
-            </div>
-            <p className="text-red-600 dark:text-red-400 font-semibold">
-              Unable to load expense statistics
-            </p>
-          </div>
-          <p className="text-red-600 dark:text-red-400 text-sm ml-11">
-            Please try again later
+        <div className="mt-5 rounded-xl border border-red-400/25 bg-red-500/10 p-4">
+          <p className="text-sm font-semibold text-red-300">
+            Unable to load expense statistics
+          </p>
+          <p className="mt-1 text-xs text-red-300/80">
+            Please try again in a moment.
           </p>
         </div>
-      </div>
+      </section>
     );
   }
 };

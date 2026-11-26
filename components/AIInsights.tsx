@@ -1,6 +1,16 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import {
+  AlertTriangle,
+  Bot,
+  CheckCircle2,
+  ChevronDown,
+  Info,
+  Lightbulb,
+  RefreshCw,
+  Sparkles,
+} from "lucide-react";
 import { getAIInsights } from "@/app/actions/getAIInsights";
 import { generateInsightAnswer } from "@/app/actions/generateInsightAnswer";
 
@@ -19,6 +29,13 @@ interface AIAnswer {
   isLoading: boolean;
 }
 
+const insightStyles: Record<string, { icon: typeof Bot; tone: string }> = {
+  warning: { icon: AlertTriangle, tone: "text-amber-400 bg-amber-500/12 border-amber-400/25" },
+  success: { icon: CheckCircle2, tone: "text-emerald-400 bg-emerald-500/12 border-emerald-400/25" },
+  tip: { icon: Lightbulb, tone: "text-blue-300 bg-blue-500/12 border-blue-400/25" },
+  info: { icon: Info, tone: "text-sky-300 bg-sky-500/12 border-sky-400/25" },
+};
+
 const AIInsights = () => {
   const [insights, setInsights] = useState<InsightData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -32,12 +49,12 @@ const AIInsights = () => {
       setInsights(newInsights);
       setLastUpdated(new Date());
     } catch (error) {
-      console.error("❌ AIInsights: Failed to load AI insights:", error);
+      console.error("AIInsights: failed to load insights:", error);
       setInsights([
         {
           id: "fallback-1",
           type: "info",
-          title: "AI Temporarily Unavailable",
+          title: "AI temporarily unavailable",
           message:
             "We're working to restore AI insights. Please check back soon.",
           action: "Try again later",
@@ -90,26 +107,9 @@ const AIInsights = () => {
     loadInsights();
   }, []);
 
-  const getInsightIcon = (type: string) => {
-    switch (type) {
-      case "warning":
-        return "⚠️";
-      case "success":
-        return "✅";
-      case "tip":
-        return "💡";
-      case "info":
-        return "ℹ️";
-      default:
-        return "🤖";
-    }
-  };
-
   const formatLastUpdated = () => {
     if (!lastUpdated) return "Loading...";
-    const now = new Date();
-    const diffMs = now.getTime() - lastUpdated.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
+    const diffMins = Math.floor((Date.now() - lastUpdated.getTime()) / 60000);
     if (diffMins < 1) return "Just now";
     if (diffMins < 60) return `${diffMins}m ago`;
     const diffHours = Math.floor(diffMins / 60);
@@ -117,158 +117,130 @@ const AIInsights = () => {
     return lastUpdated.toLocaleDateString();
   };
 
-  if (isLoading) {
-    return (
-      <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 p-4 sm:p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300">
-        <div className="flex items-center gap-2 sm:gap-3 mb-6">
-          <div className="w-10 h-10 bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-md animate-pulse">
-            <span className="text-white text-lg">🤖</span>
-          </div>
+  return (
+    <section className="card-3d p-5 sm:p-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <span className="icon-3d h-10 w-10 shrink-0 rounded-xl">
+            <Bot className="h-5 w-5" />
+          </span>
           <div>
-            <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">
-              AI Insights
-            </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              Analyzing your spending...
+            <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight text-[var(--text-strong)] sm:text-xl">
+              AI insights
+              <Sparkles className="h-3.5 w-3.5 text-blue-400" />
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--text-soft)]">
+              {isLoading
+                ? "Analysing your spending..."
+                : `Updated ${formatLastUpdated()}`}
             </p>
-          </div>
-          <div className="ml-auto flex items-center gap-2">
-            <div className="w-6 h-6 border-2 border-blue-400/30 border-t-blue-500 rounded-full animate-spin"></div>
           </div>
         </div>
 
-        <div className="space-y-3 sm:space-y-4">
-          {[1, 2, 3].map((i) => (
+        <button
+          type="button"
+          onClick={loadInsights}
+          disabled={isLoading}
+          className="btn-ghost-3d px-3 py-2 text-xs"
+        >
+          <RefreshCw
+            className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`}
+          />
+          Refresh
+        </button>
+      </div>
+
+      <div className="hairline my-5" />
+
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="animate-pulse bg-gray-100 dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700"
+              className="surface-inset animate-pulse p-4"
+              aria-hidden="true"
             >
-              <div className="h-3 bg-gray-300 dark:bg-gray-600 rounded w-3/4 mb-2"></div>
-              <div className="h-3 bg-gray-300 dark:bg-gray-600 rounded w-full mb-1"></div>
-              <div className="h-3 bg-gray-300 dark:bg-gray-600 rounded w-2/3"></div>
+              <div className="mb-3 h-2.5 w-2/3 rounded bg-[var(--panel-border)]" />
+              <div className="mb-2 h-2.5 w-full rounded bg-[var(--panel-border)]/70" />
+              <div className="h-2.5 w-1/2 rounded bg-[var(--panel-border)]/50" />
             </div>
           ))}
         </div>
-      </div>
-    );
-  }
+      ) : (
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          {insights.map((insight) => {
+            const currentAnswer = aiAnswers.find(
+              (a) => a.insightId === insight.id
+            );
+            const style = insightStyles[insight.type] ?? insightStyles.info;
+            const Icon = style.icon;
 
-  return (
-    <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 p-4 sm:p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-md">
-            <span className="text-white text-lg">🤖</span>
-          </div>
-          <div>
-            <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">
-              AI Insights
-            </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              AI financial analysis
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300">
-            {formatLastUpdated()}
-          </div>
-          <button
-            onClick={loadInsights}
-            className="w-8 h-8 bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 hover:from-blue-700 hover:via-blue-600 hover:to-indigo-700 text-white rounded-xl flex items-center justify-center shadow-md hover:shadow-xl transition-all duration-200"
-            disabled={isLoading}
-          >
-            🔄
-          </button>
-        </div>
-      </div>
-
-      {/* Insights */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {insights.map((insight) => {
-          const currentAnswer = aiAnswers.find(
-            (a) => a.insightId === insight.id
-          );
-
-          return (
-            <div
-              key={insight.id}
-              className="p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 hover:shadow-lg transition-all duration-200"
-            >
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900/40 rounded-lg flex items-center justify-center">
-                  <span className="text-lg">
-                    {getInsightIcon(insight.type)}
+            return (
+              <article
+                key={insight.id}
+                className="surface-inset group p-4 transition-colors duration-200 hover:border-blue-400/35"
+              >
+                <div className="flex items-start gap-3">
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${style.tone}`}
+                  >
+                    <Icon className="h-4 w-4" />
                   </span>
-                </div>
-                <div className="flex-1">
-                  <h4 className="font-bold text-gray-900 dark:text-gray-100 text-sm mb-1">
-                    {insight.title}
-                  </h4>
-                  <p className="text-gray-600 dark:text-gray-300 text-xs mb-3">
-                    {insight.message}
-                  </p>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-semibold text-[var(--text-strong)]">
+                      {insight.title}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-soft)]">
+                      {insight.message}
+                    </p>
 
-                  {insight.action && (
-                    <button
-                      onClick={() => handleActionClick(insight)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all duration-200"
-                    >
-                      {currentAnswer
-                        ? currentAnswer.isLoading
-                          ? "Loading..."
-                          : "Hide Answer"
-                        : insight.action}
-                    </button>
-                  )}
+                    {insight.action && (
+                      <button
+                        type="button"
+                        onClick={() => handleActionClick(insight)}
+                        className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-blue-400/30 bg-blue-500/12 px-2.5 py-1.5 text-[11px] font-semibold text-blue-300 transition-colors hover:bg-blue-500/20"
+                      >
+                        {currentAnswer
+                          ? currentAnswer.isLoading
+                            ? "Loading..."
+                            : "Hide answer"
+                          : insight.action}
+                        <ChevronDown
+                          className={`h-3 w-3 transition-transform duration-200 ${
+                            currentAnswer ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+                    )}
 
-                  {currentAnswer && (
-                    <div className="mt-3 p-3 bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg">
-                      <div className="flex items-start gap-2">
-                        <div className="w-6 h-6 bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 rounded-lg flex items-center justify-center">
-                          <span className="text-white text-xs">🤖</span>
+                    {currentAnswer && (
+                      <div className="mt-3 rounded-xl border border-[var(--hairline)] bg-[var(--field-bg)] p-3">
+                        <div className="mb-1.5 flex items-center gap-1.5">
+                          <Bot className="h-3.5 w-3.5 text-blue-400" />
+                          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-blue-300">
+                            AI answer
+                          </span>
                         </div>
-                        <div className="flex-1">
-                          <h5 className="font-semibold text-gray-900 dark:text-gray-100 text-xs mb-1">
-                            AI Answer
-                          </h5>
-                          {currentAnswer.isLoading ? (
-                            <p className="text-gray-500 dark:text-gray-400 text-xs animate-pulse">
-                              Generating answer...
-                            </p>
-                          ) : (
-                            <p className="text-gray-700 dark:text-gray-300 text-xs leading-relaxed">
-                              {currentAnswer.answer}
-                            </p>
-                          )}
-                        </div>
+                        {currentAnswer.isLoading ? (
+                          <p className="animate-pulse text-xs text-[var(--text-soft)]">
+                            Generating answer...
+                          </p>
+                        ) : (
+                          <p className="text-xs leading-relaxed text-[var(--text-strong)]/90">
+                            {currentAnswer.answer}
+                          </p>
+                        )}
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Footer */}
-      <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-          <div className="w-6 h-6 bg-blue-100 dark:bg-blue-900/40 rounded-lg flex items-center justify-center">
-            🧠
-          </div>
-          Powered by AI
+              </article>
+            );
+          })}
         </div>
-        <button
-          onClick={loadInsights}
-          className="px-3 py-1.5 bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 hover:from-blue-700 hover:via-blue-600 hover:to-indigo-700 text-white rounded-lg text-xs font-medium shadow-md hover:shadow-lg transition-all duration-200"
-        >
-          Refresh Insights →
-        </button>
-      </div>
-    </div>
+      )}
+    </section>
   );
 };
 

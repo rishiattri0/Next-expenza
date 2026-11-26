@@ -25,7 +25,7 @@ export async function generateInsightAnswer(question: string): Promise<string> {
       orderBy: {
         createdAt: "desc",
       },
-      take: 50, // Limit to recent 50 expenses for analysis
+      take: 25, // Small window keeps the prompt (and free-tier token use) low
     });
 
     // Convert to format expected by AI

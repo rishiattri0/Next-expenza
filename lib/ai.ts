@@ -8,14 +8,33 @@ interface RawInsight {
   confidence?: number;
 }
 
-const openai = new OpenAI({
-  baseURL: "https://openrouter.ai/api/v1",
-  apiKey: process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY,
-  defaultHeaders: {
-    "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
-    "X-Title": "ExpenseTracker AI",
-  },
-});
+// Groq exposes an OpenAI-compatible chat completions API.
+const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
+// Smallest capable Groq model, to stay inside the free-tier rate limits.
+const GROQ_MODEL = "openai/gpt-oss-20b";
+
+let aiClient: OpenAI | null = null;
+
+/**
+ * Create the client on first use so a missing key cannot crash the module
+ * (and every server action bundled with it). Callers handle the error.
+ */
+function getAI(): OpenAI {
+  const apiKey = process.env.GROQ_API_KEY || "";
+
+  if (!apiKey) {
+    throw new Error("AI is not configured: set GROQ_API_KEY.");
+  }
+
+  if (!aiClient) {
+    aiClient = new OpenAI({
+      baseURL: GROQ_BASE_URL,
+      apiKey,
+    });
+  }
+
+  return aiClient;
+}
 
 export interface ExpenseRecord {
   id: string;
@@ -38,6 +57,8 @@ export async function generateExpenseInsights(
   expenses: ExpenseRecord[]
 ): Promise<AIInsight[]> {
   try {
+    const openai = getAI();
+
     // Prepare expense data for AI analysis
     const expensesSummary = expenses.map((expense) => ({
       amount: expense.amount,
@@ -46,7 +67,7 @@ export async function generateExpenseInsights(
       date: expense.date,
     }));
 
-    const prompt = `Analyze the following expense data and provide 3-4 actionable financial insights. 
+    const prompt = `Analyze the following expense data and provide 2 actionable financial insights, one or two sentences each. 
     Return a JSON array of insights with this structure:
     {
       "type": "warning|info|success|tip",
@@ -57,7 +78,9 @@ export async function generateExpenseInsights(
     }
 
     Expense Data:
-    ${JSON.stringify(expensesSummary, null, 2)}
+    ${JSON.stringify(expensesSummary)}
+
+    All amounts are in Indian Rupees (INR). Always write money with the ₹ symbol.
 
     Focus on:
     1. Spending patterns (day of week, categories)
@@ -68,7 +91,7 @@ export async function generateExpenseInsights(
     Return only valid JSON array, no additional text.`;
 
     const completion = await openai.chat.completions.create({
-      model: "deepseek/deepseek-chat-v3-0324:free",
+      model: GROQ_MODEL,
       messages: [
         {
           role: "system",
@@ -81,7 +104,9 @@ export async function generateExpenseInsights(
         },
       ],
       temperature: 0.7,
-      max_tokens: 1000,
+      // gpt-oss spends part of this budget on reasoning tokens, so cap both.
+      reasoning_effort: "low",
+      max_tokens: 1200,
     });
 
     const response = completion.choices[0].message.content;
@@ -137,8 +162,10 @@ export async function generateExpenseInsights(
 
 export async function categorizeExpense(description: string): Promise<string> {
   try {
+    const openai = getAI();
+
     const completion = await openai.chat.completions.create({
-      model: "deepseek/deepseek-chat-v3-0324:free",
+      model: GROQ_MODEL,
       messages: [
         {
           role: "system",
@@ -151,7 +178,8 @@ export async function categorizeExpense(description: string): Promise<string> {
         },
       ],
       temperature: 0.1,
-      max_tokens: 20,
+      reasoning_effort: "low",
+      max_tokens: 200,
     });
 
     const category = completion.choices[0].message.content?.trim();
@@ -181,6 +209,8 @@ export async function generateAIAnswer(
   context: ExpenseRecord[]
 ): Promise<string> {
   try {
+    const openai = getAI();
+
     const expensesSummary = context.map((expense) => ({
       amount: expense.amount,
       category: expense.category,
@@ -191,7 +221,7 @@ export async function generateAIAnswer(
     const prompt = `Based on the following expense data, provide a detailed and actionable answer to this question: "${question}"
 
     Expense Data:
-    ${JSON.stringify(expensesSummary, null, 2)}
+    ${JSON.stringify(expensesSummary)}
 
     Provide a comprehensive answer that:
     1. Addresses the specific question directly
@@ -202,12 +232,12 @@ export async function generateAIAnswer(
     Return only the answer text, no additional formatting.`;
 
     const completion = await openai.chat.completions.create({
-      model: "deepseek/deepseek-chat-v3-0324:free",
+      model: GROQ_MODEL,
       messages: [
         {
           role: "system",
           content:
-            "You are a helpful financial advisor AI that provides specific, actionable answers based on expense data. Be concise but thorough.",
+            "You are a helpful financial advisor AI that provides specific, actionable answers based on expense data. All amounts are in Indian Rupees (INR) — always use the ₹ symbol. Be concise but thorough.",
         },
         {
           role: "user",
@@ -215,7 +245,8 @@ export async function generateAIAnswer(
         },
       ],
       temperature: 0.7,
-      max_tokens: 200,
+      reasoning_effort: "low",
+      max_tokens: 500,
     });
 
     const response = completion.choices[0].message.content;

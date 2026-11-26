@@ -1,18 +1,8 @@
 "use client";
 
 import React from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-
-import "swiper/css";
-import "swiper/css/effect-coverflow";
-import "swiper/css/pagination";
-import "swiper/css/navigation";
-import {
-  Autoplay,
-  EffectCoverflow,
-  Navigation,
-  Pagination,
-} from "swiper/modules";
+import { Sparkles } from "lucide-react";
+import { ModernCarousel } from "@/components/ui/modern-carousel";
 
 interface CarouselItem {
   highlight: string;
@@ -29,68 +19,42 @@ interface CarouselProps {
 
 export const CardCarousel: React.FC<CarouselProps> = ({
   items,
-  autoplayDelay = 2000,
+  autoplayDelay = 4200,
   showPagination = true,
   showNavigation = true,
 }) => {
   return (
-    <section className="py-16">
-      {/* --- Swiper Carousel --- */}
-      <Swiper
-        spaceBetween={30}
-        autoplay={{
-          delay: autoplayDelay,
-          disableOnInteraction: false,
-        }}
-        effect="coverflow"
-        grabCursor
-        centeredSlides
-        loop
-        slidesPerView="auto"
-        coverflowEffect={{
-          rotate: 0,
-          stretch: 0,
-          depth: 120,
-          modifier: 2,
-        }}
-        pagination={showPagination}
-        navigation={showNavigation}
-        modules={[EffectCoverflow, Autoplay, Pagination, Navigation]}
-        className="max-w-5xl"
+    <section className="py-10">
+      <ModernCarousel
+        ariaLabel="Feature highlights"
+        autoplayDelay={autoplayDelay}
+        showDots={showPagination}
+        showArrows={showNavigation}
+        className="mx-auto max-w-5xl px-4 sm:px-6"
       >
-        {items.map((item, index) => (
-          <SwiperSlide key={index} className="max-w-xs">
-            <div
-              className="relative group rounded-2xl p-6 
-                            bg-white dark:bg-neutral-900 
-                            text-neutral-900 dark:text-white 
-                            shadow-lg overflow-hidden 
-                            border border-neutral-200 dark:border-neutral-700 
-                            transition-all duration-300 
-                            hover:scale-105 hover:shadow-blue-500/40"
-            >
-              {/* Glow Layer */}
-              <span
-                className="absolute inset-0 
-                               bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 
-                               opacity-0 group-hover:opacity-100 
-                               blur-2xl transition duration-500 -z-0"
-              />
+        {items.map((item) => (
+          <article
+            key={item.title}
+            className="card-3d card-3d-lift group flex h-full min-h-[200px] flex-col justify-between overflow-hidden p-6"
+          >
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(320px_140px_at_18%_0%,rgba(59,130,246,0.22),transparent_70%)] opacity-70 transition-opacity duration-300 group-hover:opacity-100" />
 
-              {/* Card Content */}
-              <div className="relative z-10">
-                <p className="text-xs uppercase tracking-wide text-blue-500 dark:text-blue-400 mb-2">
-                  {item.highlight}
-                </p>
-                <h3 className="text-xl font-bold">{item.title}</h3>
-                <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
-                  {item.description}
-                </p>
-              </div>
+            <div className="relative">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-400">
+                <Sparkles className="h-3 w-3" />
+                {item.highlight}
+              </span>
+              <h3 className="mt-2.5 text-lg font-bold tracking-tight text-[var(--text-strong)]">
+                {item.title}
+              </h3>
             </div>
-          </SwiperSlide>
+
+            <p className="relative mt-3 text-sm leading-relaxed text-[var(--text-soft)]">
+              {item.description}
+            </p>
+          </article>
         ))}
-      </Swiper>
+      </ModernCarousel>
     </section>
   );
 };

@@ -12,77 +12,78 @@ export default function ClerkThemeProvider({
   children,
 }: ClerkThemeProviderProps) {
   const { theme } = useTheme();
+  const isDark = theme === "dark";
 
   return (
     <ClerkProvider
       appearance={{
-        baseTheme: theme === "dark" ? dark : undefined,
+        baseTheme: isDark ? dark : undefined,
         variables: {
-          // Emerald accent for both modes
-          colorPrimary: theme === "dark" ? "#10b981" : "#059669",
-          // Backgrounds
-          colorBackground: theme === "dark" ? "#000000" : "#ffffff",
-          // Inputs
-          colorInputBackground: theme === "dark" ? "#111111" : "#f9fafb",
-          colorInputText: theme === "dark" ? "#f3f4f6" : "#111111",
-          // Rounded corners
-          borderRadius: "0.75rem",
+          colorPrimary: "#3b82f6",
+          colorBackground: isDark ? "#070d1a" : "#ffffff",
+          colorInputBackground: isDark ? "#0b1424" : "#f4f7ff",
+          colorInputText: isDark ? "#e6edfb" : "#0a1424",
+          colorText: isDark ? "#e6edfb" : "#0a1424",
+          colorTextSecondary: isDark ? "#93a3c0" : "#55637d",
+          borderRadius: "0.85rem",
         },
         elements: {
-          // Buttons
           formButtonPrimary: {
-            backgroundColor: theme === "dark" ? "#10b981" : "#059669",
+            background:
+              "linear-gradient(180deg, #3b82f6 0%, #2563eb 48%, #1d4ed8 100%)",
             color: "#ffffff",
+            border: "1px solid rgba(147,197,253,0.35)",
+            boxShadow:
+              "inset 0 1px 0 rgba(255,255,255,0.45), 0 12px 26px -12px rgba(37,99,235,0.9)",
             "&:hover": {
-              backgroundColor: theme === "dark" ? "#059669" : "#047857",
+              background:
+                "linear-gradient(180deg, #60a5fa 0%, #3b82f6 48%, #2563eb 100%)",
             },
           },
-          // Cards (sign-in / sign-up)
           card: {
-            backgroundColor:
-              theme === "dark" ? "rgba(0,0,0,0.85)" : "rgba(255,255,255,0.85)",
-            border:
-              theme === "dark"
-                ? "1px solid rgba(255,255,255,0.1)"
-                : "1px solid rgba(0,0,0,0.1)",
-            boxShadow:
-              theme === "dark"
-                ? "0 10px 30px rgba(0,0,0,0.6)"
-                : "0 10px 25px rgba(0,0,0,0.1)",
-            backdropFilter: "blur(12px)",
+            backgroundColor: isDark
+              ? "rgba(7,13,26,0.92)"
+              : "rgba(255,255,255,0.92)",
+            border: isDark
+              ? "1px solid rgba(96,165,250,0.18)"
+              : "1px solid rgba(37,99,235,0.14)",
+            boxShadow: isDark
+              ? "0 30px 70px -30px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.06)"
+              : "0 30px 60px -32px rgba(15,23,42,0.28)",
+            backdropFilter: "blur(16px)",
           },
-          // Titles / Subtitles
           headerTitle: {
-            color: theme === "dark" ? "#ffffff" : "#111111",
-            fontWeight: "600",
+            color: isDark ? "#f2f6ff" : "#0a1424",
+            fontWeight: "700",
           },
           headerSubtitle: {
-            color: theme === "dark" ? "#9ca3af" : "#6b7280",
+            color: isDark ? "#93a3c0" : "#55637d",
           },
-          // Social buttons (Google, GitHub etc.)
           socialButtonsBlockButton: {
-            border:
-              theme === "dark"
-                ? "1px solid rgba(255,255,255,0.1)"
-                : "1px solid rgba(0,0,0,0.1)",
-            backgroundColor:
-              theme === "dark" ? "rgba(20,20,20,0.6)" : "rgba(255,255,255,0.6)",
-            backdropFilter: "blur(8px)",
+            border: isDark
+              ? "1px solid rgba(96,165,250,0.2)"
+              : "1px solid rgba(37,99,235,0.14)",
+            backgroundColor: isDark
+              ? "rgba(14,23,40,0.7)"
+              : "rgba(244,247,255,0.9)",
+            color: isDark ? "#e6edfb" : "#0a1424",
           },
-          // Divider
           dividerLine: {
-            backgroundColor:
-              theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)",
+            backgroundColor: isDark
+              ? "rgba(96,165,250,0.18)"
+              : "rgba(37,99,235,0.12)",
           },
-          // Inputs
           formFieldInput: {
-            backgroundColor:
-              theme === "dark" ? "rgba(20,20,20,0.8)" : "rgba(249,250,251,0.9)",
-            border:
-              theme === "dark"
-                ? "1px solid rgba(255,255,255,0.1)"
-                : "1px solid rgba(0,0,0,0.1)",
-            color: theme === "dark" ? "#f3f4f6" : "#111111",
+            backgroundColor: isDark
+              ? "rgba(8,14,27,0.85)"
+              : "rgba(244,247,255,0.9)",
+            border: isDark
+              ? "1px solid rgba(96,165,250,0.22)"
+              : "1px solid rgba(37,99,235,0.14)",
+            color: isDark ? "#e6edfb" : "#0a1424",
+          },
+          footerActionLink: {
+            color: "#3b82f6",
           },
         },
       }}

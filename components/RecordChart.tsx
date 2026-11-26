@@ -1,99 +1,63 @@
+import { BarChart3 } from "lucide-react";
 import getRecords from "@/app/actions/getRecords";
 import BarChart from "./BarChart";
 
 const RecordChart = async () => {
   const { records, error } = await getRecords();
 
+  const header = (
+    <div className="flex items-start gap-3">
+      <span className="icon-3d h-10 w-10 shrink-0 rounded-xl">
+        <BarChart3 className="h-5 w-5" />
+      </span>
+      <div>
+        <h2 className="text-lg font-bold tracking-tight text-[var(--text-strong)] sm:text-xl">
+          Spending chart
+        </h2>
+        <p className="mt-0.5 text-xs text-[var(--text-soft)]">
+          Daily totals for your recent expenses
+        </p>
+      </div>
+    </div>
+  );
+
   if (error) {
     return (
-      <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 backdrop-blur-sm p-4 sm:p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300">
-        {/* Header */}
-        <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
-            <span className="text-white text-sm sm:text-lg">📊</span>
-          </div>
-          <div>
-            <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">
-              Expense Chart
-            </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              Visual representation of your spending
-            </p>
-          </div>
+      <section className="card-3d p-5 sm:p-6">
+        {header}
+        <div className="mt-5 rounded-xl border border-red-400/25 bg-red-500/10 p-4">
+          <p className="text-sm font-semibold text-red-300">
+            Error loading chart data
+          </p>
+          <p className="mt-1 text-xs text-red-300/80">{error}</p>
         </div>
-
-        {/* Error */}
-        <div className="bg-red-50 dark:bg-red-900/20 p-3 sm:p-4 rounded-xl border-l-4 border-l-red-500">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="w-6 h-6 bg-red-100 dark:bg-red-900/40 rounded-full flex items-center justify-center">
-              <span className="text-sm">⚠️</span>
-            </div>
-            <p className="text-red-600 dark:text-red-400 font-semibold text-sm">
-              Error loading chart data
-            </p>
-          </div>
-          <p className="text-red-600 dark:text-red-400 text-xs ml-8">{error}</p>
-        </div>
-      </div>
+      </section>
     );
   }
 
   if (!records || records.length === 0) {
     return (
-      <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 backdrop-blur-sm p-4 sm:p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300">
-        {/* Header */}
-        <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
-            <span className="text-white text-sm sm:text-lg">📊</span>
-          </div>
-          <div>
-            <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">
-              Expense Chart
-            </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              Visual representation of your spending
-            </p>
-          </div>
-        </div>
-
-        {/* Empty State */}
-        <div className="text-center py-6 sm:py-8">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gray-100 dark:bg-gray-800 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-            <span className="text-2xl sm:text-3xl text-gray-400 dark:text-gray-300">
-              📈
-            </span>
-          </div>
-          <h4 className="text-base sm:text-lg font-bold text-gray-900 dark:text-gray-200 mb-2">
-            No Data to Display
-          </h4>
-          <p className="text-gray-500 dark:text-gray-400 max-w-md mx-auto leading-relaxed text-sm">
-            Start tracking your expenses to see your spending patterns
-            visualized in this chart.
+      <section className="card-3d p-5 sm:p-6">
+        {header}
+        <div className="mt-5 flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--panel-border)] py-10 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-400/20 bg-blue-500/10 text-blue-400">
+            <BarChart3 className="h-5 w-5" />
+          </span>
+          <h3 className="mt-3 text-sm font-semibold text-[var(--text-strong)]">
+            No data to display
+          </h3>
+          <p className="mt-1 max-w-sm px-4 text-xs leading-relaxed text-[var(--text-soft)]">
+            Add your first expense and your spending pattern will appear here.
           </p>
         </div>
-      </div>
+      </section>
     );
   }
 
   return (
-    <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 backdrop-blur-sm p-4 sm:p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300">
-      {/* Header */}
-      <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
-        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
-          <span className="text-white text-sm sm:text-lg">📊</span>
-        </div>
-        <div>
-          <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">
-            Expense Chart
-          </h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-            Visual representation of your spending
-          </p>
-        </div>
-      </div>
-
-      {/* Chart */}
-      <div className="overflow-x-auto">
+    <section className="card-3d card-3d-lift p-5 sm:p-6">
+      {header}
+      <div className="mt-5 overflow-x-auto">
         <BarChart
           records={records.map((record) => ({
             ...record,
@@ -101,7 +65,7 @@ const RecordChart = async () => {
           }))}
         />
       </div>
-    </div>
+    </section>
   );
 };
 
