@@ -39,7 +39,7 @@ export default function SignInPage() {
               "rounded-lg border border-[var(--panel-border)] bg-[var(--field-bg)] text-[var(--text-strong)]",
             alertText: "text-sm",
           },
-          layout: {
+          options: {
             socialButtonsPlacement: "bottom",
             socialButtonsVariant: "blockButton",
           },

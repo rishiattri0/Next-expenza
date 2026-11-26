@@ -1,7 +1,7 @@
 "use client";
 
 import { ClerkProvider } from "@clerk/nextjs";
-import { dark } from "@clerk/themes";
+import { dark } from "@clerk/ui/themes";
 import { useTheme } from "@/contexts/ThemeContext";
 
 interface ClerkThemeProviderProps {
@@ -17,14 +17,14 @@ export default function ClerkThemeProvider({
   return (
     <ClerkProvider
       appearance={{
-        baseTheme: isDark ? dark : undefined,
+        theme: isDark ? dark : undefined,
         variables: {
           colorPrimary: "#3b82f6",
           colorBackground: isDark ? "#070d1a" : "#ffffff",
-          colorInputBackground: isDark ? "#0b1424" : "#f4f7ff",
-          colorInputText: isDark ? "#e6edfb" : "#0a1424",
-          colorText: isDark ? "#e6edfb" : "#0a1424",
-          colorTextSecondary: isDark ? "#93a3c0" : "#55637d",
+          colorInput: isDark ? "#0b1424" : "#f4f7ff",
+          colorInputForeground: isDark ? "#e6edfb" : "#0a1424",
+          colorForeground: isDark ? "#e6edfb" : "#0a1424",
+          colorMutedForeground: isDark ? "#93a3c0" : "#55637d",
           borderRadius: "0.85rem",
         },
         elements: {

@@ -1,6 +1,6 @@
 "use client";
 
-import { SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
+import { SignInButton, Show, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -81,16 +81,16 @@ export default function Navbar() {
             <AnimatedThemeToggler />
 
             <div className="hidden sm:block">
-              <SignedOut>
+              <Show when="signed-out">
                 <SignInButton>
                   <button className="btn-3d px-4 py-2 text-sm">
                     Sign in
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 </SignInButton>
-              </SignedOut>
+              </Show>
 
-              <SignedIn>
+              <Show when="signed-in">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--panel-border)] bg-[linear-gradient(180deg,var(--panel-top),var(--panel-bottom))] shadow-[inset_0_1px_0_var(--panel-highlight)] transition-transform duration-200 hover:-translate-y-0.5">
                   <UserButton
                     appearance={{
@@ -101,7 +101,7 @@ export default function Navbar() {
                     }}
                   />
                 </div>
-              </SignedIn>
+              </Show>
             </div>
 
             <button
@@ -151,7 +151,7 @@ export default function Navbar() {
             })}
 
             <div className="mt-2 border-t border-[var(--panel-border)] pt-2">
-              <SignedOut>
+              <Show when="signed-out">
                 <SignInButton>
                   <button
                     onClick={closeMobileMenu}
@@ -161,9 +161,9 @@ export default function Navbar() {
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 </SignInButton>
-              </SignedOut>
+              </Show>
 
-              <SignedIn>
+              <Show when="signed-in">
                 <div className="flex items-center justify-center rounded-xl border border-[var(--panel-border)] bg-[var(--field-bg)] p-3">
                   <UserButton
                     appearance={{
@@ -174,7 +174,7 @@ export default function Navbar() {
                     }}
                   />
                 </div>
-              </SignedIn>
+              </Show>
             </div>
           </div>
         </div>

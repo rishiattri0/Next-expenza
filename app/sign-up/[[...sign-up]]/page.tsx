@@ -36,7 +36,7 @@ export default function SignUpPage() {
             formFieldHintText: "text-[var(--text-soft)]",
             alertText: "text-sm",
           },
-          layout: {
+          options: {
             socialButtonsPlacement: "bottom",
             socialButtonsVariant: "blockButton",
           },
